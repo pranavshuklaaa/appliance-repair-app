@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS v6.1 // Ultimate Repair Command</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- ═══════ BOOT SCREEN ═══════ -->
+    <div id="bootScreen" class="boot-screen">
+        <div class="boot-terminal">
+            <div class="boot-header">
+                <span class="boot-dot red"></span>
+                <span class="boot-dot yellow"></span>
+                <span class="boot-dot green"></span>
+                <span class="boot-title">NEXUS://v6.1_BOOT</span>
+            </div>
+            <div id="bootLog" class="boot-log"></div>
+            <div class="boot-progress">
+                <div class="boot-progress-bar" id="bootProgress"></div>
+            </div>
+            <div class="boot-footer">
+                <span id="bootStatus">INITIALIZING…</span>
+                <span id="bootPercent">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════ BACKGROUND ═══════ -->
+    <div class="bg-grid"></div>
+    <div class="bg-scanlines"></div>
+    <div class="bg-stars" id="starfield"></div>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-vignette"></div>
+
+    <!-- ═══════ HUD ELEMENTS ═══════ -->
+    <div class="hud-top-left">SYS // NEXUS-CORE v6.1</div>
+    <div class="hud-top-right"><span id="clock">00:00:00</span></div>
+    <div class="hud-bot-left">NODE // EARTH-SECTOR-07</div>
+    <div class="hud-bot-right">STATUS: <span class="status-ok">ONLINE</span></div>
+    <div id="reticle" class="reticle"><span></span></div>
+    <canvas id="particleCanvas" class="particle-canvas"></canvas>
+
+    <div id="app">
+        <!-- ═══════ AUTH VIEW ═══════ -->
+        <section id="authView" class="auth-view">
+            <div class="auth-panel holo-panel tilt">
+                <div class="holo-corners">
+                    <span class="corner tl"></span><span class="corner tr"></span>
+                    <span class="corner bl"></span><span class="corner br"></span>
+                </div>
+
+                <div class="auth-header">
+                    <div class="logo-mark">
+                        <div class="logo-ring"></div>
+                        <div class="logo-ring ring-2"></div>
+                        <i class="fas fa-satellite-dish"></i>
+                    </div>
+                    <h1 class="glitch" data-text="NEXUS">NEXUS</h1>
+                    <p class="auth-sub">Repair Operations Command v6.1</p>
+                    <div class="auth-status">
+                        <span class="dot-pulse"></span> SECURE CHANNEL ESTABLISHED
+                    </div>
+                </div>
+
+                <div class="auth-tabs">
+                    <button id="tabLogin" class="auth-tab active"><i class="fas fa-key"></i> ACCESS</button>
+                    <button id="tabRegister" class="auth-tab"><i class="fas fa-id-card"></i> ENLIST</button>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+                    <div class="holo-input">
+                        <span class="input-label">// OPERATOR ID</span>
+                        <div class="input-wrap">
+                            <i class="fas fa-fingerprint"></i>
+                            <input type="email" id="loginEmail" value="admin@nexus.io" required>
+                        </div>
+                    </div>
+                    <div class="holo-input">
+                        <span class="input-label">// ACCESS CODE</span>
+                        <div class="input-wrap">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" value="admin123" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-scifi primary full">
+          <i class="fas fa-power-off"></i> INITIATE ACCESS
+        </button>
+                    <p class="auth-hint">DEMO: admin@nexus.io / admin123</p>
+                </form>
+
+                <form id="registerForm" class="auth-form hidden">
+                    <div class="holo-input">
+                        <span class="input-label">// CALLSIGN</span>
+                        <div class="input-wrap">
+                            <i class="fas fa-user-astronaut"></i>
+                            <input type="text" id="regName" placeholder="Full name" required>
+                        </div>
+                    </div>
+                    <div class="holo-input">
+                        <span class="input-label">// COMM FREQUENCY</span>
+                        <div class="input-wrap">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="regEmail" placeholder="Email" required>
+                        </div>
+                    </div>
+                    <div class="holo-input">
+                        <span class="input-label">// ENCRYPTION KEY</span>
+                        <div class="input-wrap">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="regPassword" placeholder="Min 6 chars" minlength="6" required>
+                        </div>
+                    </div>
+                    <div class="holo-input">
+                        <span class="input-label">// CLEARANCE LEVEL</span>
+                        <div class="input-wrap">
+                            <i class="fas fa-shield-halved"></i>
+                            <select id="regRole" required>
+              <option value="">SELECT CLEARANCE…</option>
+              <option value="customer">CIVILIAN</option>
+              <option value="technician">TECHNICIAN</option>
+              <option value="admin">ADMINISTRATOR</option>
+            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-scifi primary full">
+          <i class="fas fa-user-plus"></i> REGISTER OPERATIVE
+        </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ═══════ DASHBOARD ═══════ -->
+        <section id="dashboardView" class="dashboard hidden">
+
+            <header class="topbar holo-panel tilt">
+                <div class="topbar-left">
+                    <div class="logo-mini"><i class="fas fa-satellite-dish"></i></div>
+                    <div>
+                        <h2 class="logo-text">NEXUS<span class="accent">.CMD</span></h2>
+                        <div class="logo-sub">REPAIR OPS • v6.1.0</div>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="sys-status"><span class="dot-pulse"></span><span>LINK ACTIVE</span></div>
+                    <button id="themeToggle" class="icon-btn" title="Theme"><i class="fas fa-moon"></i></button>
+                    <div class="user-chip">
+                        <div id="userAvatar" class="avatar">A</div>
+                        <div class="user-meta">
+                            <span id="userName">Admin</span>
+                            <span id="userRole" class="role-tag">ADMIN</span>
+                        </div>
+                    </div>
+                    <button id="logoutBtn" class="icon-btn danger" title="Logout"><i class="fas fa-power-off"></i></button>
+                </div>
+            </header>
+
+            <div class="stats-row">
+                <div class="globe-panel holo-panel tilt">
+                    <div class="globe-wrap">
+                        <div class="globe">
+                            <div class="globe-meridian m1"></div>
+                            <div class="globe-meridian m2"></div>
+                            <div class="globe-meridian m3"></div>
+                            <div class="globe-parallel p1"></div>
+                            <div class="globe-parallel p2"></div>
+                            <div class="globe-parallel p3"></div>
+                            <div class="globe-core"></div>
+                        </div>
+                    </div>
+                    <div class="globe-label">ORBITAL_LINK</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card holo-panel tilt">
+                        <div class="stat-icon blue"><i class="fas fa-database"></i></div>
+                        <div>
+                            <div class="stat-label">TOTAL LOGS</div>
+                            <div id="statTotal" class="stat-value">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card holo-panel tilt">
+                        <div class="stat-icon amber"><i class="fas fa-hourglass-half"></i></div>
+                        <div>
+                            <div class="stat-label">PENDING</div>
+                            <div id="statPending" class="stat-value">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card holo-panel tilt">
+                        <div class="stat-icon cyan"><i class="fas fa-cog fa-spin"></i></div>
+                        <div>
+                            <div class="stat-label">IN PROGRESS</div>
+                            <div id="statProgress" class="stat-value">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card holo-panel tilt">
+                        <div class="stat-icon green"><i class="fas fa-check-double"></i></div>
+                        <div>
+                            <div class="stat-label">COMPLETED</div>
+                            <div id="statCompleted" class="stat-value">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="radar-panel holo-panel tilt">
+                    <div class="radar">
+                        <div class="radar-grid"></div>
+                        <div class="radar-sweep"></div>
+                        <div class="radar-dot d1"></div>
+                        <div class="radar-dot d2"></div>
+                        <div class="radar-dot d3"></div>
+                    </div>
+                    <div class="radar-label">SCANNING…</div>
+                </div>
+            </div>
+
+            <div class="tactical-row">
+                <div class="map-panel holo-panel tilt">
+                    <div class="panel-header">
+                        <h3><span class="term-prompt">></span> TACTICAL_MAP</h3>
+                        <span id="mapCount" class="map-count">0 UNITS</span>
+                    </div>
+                    <canvas id="tacticalMap" class="tactical-map"></canvas>
+                </div>
+
+                <div class="chart-panel holo-panel tilt">
+                    <div class="chart-title">STATUS_DIST</div>
+                    <svg viewBox="0 0 120 120" class="donut-chart">
+          <circle cx="60" cy="60" r="45" class="donut-track"></circle>
+          <circle cx="60" cy="60" r="45" class="donut-seg seg-pending" id="segPending"></circle>
+          <circle cx="60" cy="60" r="45" class="donut-seg seg-progress" id="segProgress"></circle>
+          <circle cx="60" cy="60" r="45" class="donut-seg seg-completed" id="segCompleted"></circle>
+          <circle cx="60" cy="60" r="45" class="donut-seg seg-cancelled" id="segCancelled"></circle>
+          <text x="60" y="58" text-anchor="middle" class="donut-total" id="donutTotal">0</text>
+          <text x="60" y="72" text-anchor="middle" class="donut-sub">ENTRIES</text>
+        </svg>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="panel holo-panel tilt">
+                    <div class="panel-header">
+                        <h3><span class="term-prompt">></span> REPAIR_MANIFEST</h3>
+                        <div class="panel-actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" placeholder="QUERY…">
+                            </div>
+                            <select id="filterStatus" class="filter-select">
+              <option value="">ALL STATUS</option>
+              <option value="Pending">PENDING</option>
+              <option value="In Progress">IN PROGRESS</option>
+              <option value="Completed">COMPLETED</option>
+              <option value="Cancelled">CANCELLED</option>
+            </select>
+                            <button id="exportBtn" class="icon-btn"><i class="fas fa-download"></i></button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table id="repairTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>UNIT</th>
+                                    <th>FAULT</th>
+                                    <th>OPERATOR</th>
+                                    <th>PRIORITY</th>
+                                    <th>STATUS</th>
+                                    <th>CMD</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                        <div id="emptyState" class="empty-state hidden"><i class="fas fa-satellite"></i>
+                            <p>// NO DATA STREAMS DETECTED</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <div class="panel holo-panel tilt">
+                        <div class="panel-header">
+                            <h3 id="formTitle"><span class="term-prompt">></span> NEW_ENTRY</h3>
+                            <button id="cancelEditBtn" class="icon-btn hidden"><i class="fas fa-times"></i></button>
+                        </div>
+                        <form id="repairForm" class="repair-form">
+                            <input type="hidden" id="repairId">
+                            <div class="holo-input">
+                                <span class="input-label">// APPLIANCE UNIT</span>
+                                <div class="input-wrap"><i class="fas fa-microchip"></i><input type="text" id="appliance" placeholder="e.g. Washing Machine" required></div>
+                            </div>
+                            <div class="holo-input">
+                                <span class="input-label">// FAULT</span>
+                                <div class="input-wrap"><i class="fas fa-triangle-exclamation"></i><input type="text" id="issue" placeholder="Describe issue" required></div>
+                            </div>
+                            <div class="holo-input">
+                                <span class="input-label">// OPERATOR</span>
+                                <div class="input-wrap"><i class="fas fa-user-astronaut"></i><input type="text" id="customerName" placeholder="Customer name" required></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="holo-input">
+                                    <span class="input-label">// PRIORITY</span>
+                                    <div class="input-wrap"><i class="fas fa-flag"></i><select id="priority"><option value="Low">LOW</option><option value="Medium" selected>MEDIUM</option><option value="High">HIGH</option><option value="Urgent">URGENT</option></select></div>
+                                </div>
+                                <div class="holo-input">
+                                    <span class="input-label">// STATUS</span>
+                                    <div class="input-wrap"><i class="fas fa-circle-notch"></i><select id="status"><option value="Pending">PENDING</option><option value="In Progress">IN PROGRESS</option><option value="Completed">COMPLETED</option><option value="Cancelled">CANCELLED</option></select></div>
+                                </div>
+                            </div>
+                            <button type="submit" id="submitBtn" class="btn-scifi primary full"><i class="fas fa-upload"></i> TRANSMIT ENTRY</button>
+                        </form>
+                    </div>
+
+                    <div class="panel holo-panel tilt">
+                        <div class="panel-header">
+                            <h3><span class="term-prompt">></span> ACTIVITY_STREAM</h3>
+                        </div>
+                        <div id="activityList" class="activity-list">
+                            <div class="activity-item"><span class="act-time">[BOOT]</span><span>System initialized.</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ═══════ MODAL ═══════ -->
+    <div id="modal" class="modal-overlay hidden">
+        <div class="modal holo-panel">
+            <div class="modal-icon"><i class="fas fa-triangle-exclamation"></i></div>
+            <h3 id="modalTitle">CONFIRM</h3>
+            <p id="modalText">Are you sure?</p>
+            <div class="modal-actions">
+                <button id="modalCancel" class="btn-scifi ghost">CANCEL</button>
+                <button id="modalConfirm" class="btn-scifi danger">DELETE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════ TOAST ═══════ -->
+    <div id="toast" class="toast">
+        <div class="toast-icon"><i class="fas fa-check-circle"></i></div>
+        <span id="toastMessage">OK</span>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+
+</html>
